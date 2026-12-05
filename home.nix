@@ -46,6 +46,7 @@
     lazygit # LazyVim git UI（<leader>gg）
     yazi
     pnpm
+    rustup
     ripgrep
     fd
     tree-sitter
