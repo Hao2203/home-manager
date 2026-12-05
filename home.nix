@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 
 {
@@ -38,9 +38,12 @@
     #   echo "Hello, ${config.home.username}!"
     # '')
     nixfmt
-    nixd
+    # nixd
     nil
     neovim
+    unzip # mason: 解压 zip 包（修 stylua 等安装失败）
+    gcc # nvim-treesitter: tree-sitter build 通过 cc 编译 parser
+    lazygit # LazyVim git UI（<leader>gg）
     yazi
     pnpm
     ripgrep
@@ -70,7 +73,10 @@
     #   org.gradle.console=verbose
     #   org.gradle.daemon.idletimeout=3600000
     # '';
-    ".config/nvim".source = ./nvim;
+    # Point at the live repo dir (not ./nvim) so lazy.nvim can write
+    # lazy-lock.json back into the repo. The store copy would be read-only.
+    ".config/nvim".source = config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.config/home-manager/nvim";
   };
 
   # Home Manager can also manage your environment variables through
@@ -93,9 +99,9 @@
     RUSTUP_DIST_SERVER = "https://rsproxy.cn";
     RUSTUP_UPDATE_ROOT = "https://rsproxy.cn/rustup";
     EDITOR = "${pkgs.neovim}/bin/nvim";
-    DUCKDB_LIB_DIR = "$PWD/libduckdb";
-    DUCKDB_INCLUDE_DIR = "$DUCKDB_LIB_DIR";
-    LD_FALLBACK_LIBRARY_PATH = "$DUCKDB_LIB_DIR";
+    DUCKDB_LIB_DIR = "$HOME/libduckdb";
+    DUCKDB_INCLUDE_DIR = "$HOME/libduckdb";
+    LD_FALLBACK_LIBRARY_PATH = "$HOME/libduckdb";
     BUN_INSTALL = "$HOME/.bun";
     LIBGL_ALWAYS_SOFTWARE="1";
     WRY_USE_HTTPS_SCHEME="false";
@@ -130,11 +136,8 @@
         rm -f -- "$tmp"
       }
 
-      export DUCKDB_LIB_DIR=$HOME/libduckdb
-      export DUCKDB_INCLUDE_DIR=$DUCKDB_LIB_DIR
-      export LD_LIBRARY_PATH=$DUCKDB_LIB_DIR
-
-      source ~/.profile
+      # DUCKDB_* / LD_FALLBACK_LIBRARY_PATH are exported by hm-session-vars.sh
+      # (sourced from ~/.zshenv and ~/.zprofile), so no duplicates here.
     '';
   };
 
